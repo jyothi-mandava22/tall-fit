@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Allow example environment files
+!.env.example
+!**/.env.example
+
+# Generated Prisma client
+backend/src/generated/
+
+# Frontend build
+frontend/dist/
+
+# TypeScript build information
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db
