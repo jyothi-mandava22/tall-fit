@@ -1,4 +1,3 @@
-
 {
   "name": "tall-fit",
   "version": "1.0.0",
@@ -7,5 +6,25 @@
     "packages/fit-engine",
     "backend",
     "frontend"
-  ]
+  ],
+  "scripts": {
+    "dev:engine": "npm --workspace=packages/fit-engine run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build:engine": "npm --workspace=packages/fit-engine run build",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build": "npm run build:engine && npm --workspace=backend run db:generate && npm run build:frontend",
+    "typecheck:engine": "npm --workspace=packages/fit-engine run typecheck",
+    "typecheck:backend": "npm run build:engine && npm --workspace=backend run typecheck",
+    "typecheck:frontend": "npm --workspace=frontend run typecheck",
+    "typecheck": "npm run build:engine && npm run typecheck:engine && npm run typecheck:backend && npm run typecheck:frontend",
+    "test:engine": "npm --workspace=packages/fit-engine run test",
+    "test:backend": "npm --workspace=backend run test",
+    "test:frontend": "npm --workspace=frontend run test",
+    "test": "npm run test:engine && npm run test:backend && npm run test:frontend",
+    "db:migrate": "npm --workspace=backend run db:migrate",
+    "db:migrate:deploy": "npm --workspace=backend run db:migrate:deploy",
+    "db:seed": "npm --workspace=backend run db:seed",
+    "db:studio": "npm --workspace=backend run db:studio"
+  }
 }

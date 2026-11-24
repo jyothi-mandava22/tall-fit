@@ -1,4 +1,11 @@
-// Fit engine public entry point
-// Full implementation comes in a later task
-
-export const FIT_ENGINE_VERSION = '1.0.0'
+export { runFitComparison } from './engine.js'
+export type {
+  FitPreferences,
+  FitResult,
+  DimensionResult,
+  DimensionStatus,
+  MeasurementPreference,
+  MeasurementValue,
+  ProductMeasurements,
+  Verdict,
+} from './types.js'
