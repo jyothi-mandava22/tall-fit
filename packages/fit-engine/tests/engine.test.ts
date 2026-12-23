@@ -36,6 +36,7 @@ function measurements(
   }
 }
 
+
 describe('Group A — Inseam only', () => {
   it('A1: inseam within range → Likely Fit, difference_cm = 0', () => {
     const result = runFitComparison(inseamOnly(80, 84), measurements(82))
@@ -69,6 +70,19 @@ describe('Group A — Inseam only', () => {
     expect(result.dimensions[0].difference_cm).toBe(3)
   })
 
+  it('reports midpoint deviation while explaining excess beyond the range boundary', () => {
+    const result = runFitComparison(
+      inseamOnly(81, 86),
+      measurements(86.36)
+    )
+
+    expect(result.verdict).toBe('Likely Long')
+    expect(result.dimensions[0].status).toBe('too_long')
+    expect(result.dimensions[0].difference_cm).toBeCloseTo(2.86, 2)
+    expect(result.dimensions[0].explanation).toContain('0.4 cm')
+    expect(result.dimensions[0].explanation).toContain('longer than your maximum preference')
+  })
+
   it('A6: inseam missing → Cannot Assess', () => {
     const result = runFitComparison(inseamOnly(80, 84), measurements(null))
     expect(result.verdict).toBe('Cannot Assess')
@@ -87,6 +101,7 @@ describe('Group A — Inseam only', () => {
     expect(result.dimensions[0].status).toBe('too_long')
   })
 })
+
 
 describe('Group B — Inseam + waist', () => {
   function inseamAndWaist(
