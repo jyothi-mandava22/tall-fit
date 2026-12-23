@@ -43,3 +43,14 @@ data/test/charts/
 
 # Logs
 *.log
+
+# Local research datasets
+deniverse_jeans_collection_clean.csv
+deniverse_jeans_collection_clean.xlsx
+
+# Permission evidence and private project records
+terms-evidence/
+docs/hours.md
+docs/terms-scan.md
+docs/SPIKE.md
+docs/HANDOFF.md
