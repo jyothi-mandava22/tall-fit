@@ -7,6 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-Express%204-339933?logo=nodedotjs&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)
+[![TALL-FIT CI](https://github.com/jyothi-mandava22/tall-fit/actions/workflows/ci.yml/badge.svg)](https://github.com/jyothi-mandava22/tall-fit/actions/workflows/ci.yml)
  
 > **Note:** TALL-FIT is a measurement comparison tool. It is not an AI-based fit predictor or a fit guarantee.
  
@@ -20,8 +21,11 @@
 | Dimensions | Inseam, total length, waist, rise |
 | Verdicts | Likely Fit, Not Fit, Likely Long, Cannot Assess |
 | Current Dataset | 6 Deniverse products, 28 product-size records |
-| Available Measurements | Inseam, total length and waist (no waist or rise yet) |
-| Fit Engine Tests | 35 passing |
+| Available Measurements | Inseam, total garment length and waist; rise unavailable |
+| Fit Engine Tests | 36 passing |
+| Backend API Tests | 3 passing |
+| Frontend Tests | No test files currently implemented |
+| CI | GitHub Actions: tests, typecheck and production build |
  
 ---
  
@@ -36,7 +40,7 @@
 - [Project Structure](#project-structure)
 - [How to Run This Project](#how-to-run-this-project)
 - [API Overview](#api-overview)
-- [Testing](#testing)
+- [Testing & CI](#testing--ci)
 - [Limitations & Future Work](#limitations--future-work)
 - [Author](#author)
 - [Disclaimer](#disclaimer)
@@ -56,6 +60,7 @@ TALL-FIT lets users enter preferred ranges and see which products meet them, whi
 - **Explained verdicts:** dimension-level status and differences from the preferred range.
 - **Honest missing data:** unavailable values stay `NULL` and are never inferred from size labels.
 - **Provenance:** original labels and source details are kept where available.
+- **Automated CI:** GitHub Actions runs the test suites, typechecks the project and creates a production build on pushes and pull requests to `master`.
  
 ---
  
@@ -85,7 +90,8 @@ flowchart TD
 | Backend | Node.js, Express 4, TypeScript |
 | Database | MySQL, mysql2 |
 | Validation | Zod |
-| Testing | Vitest |
+| Testing | Vitest, Supertest |
+| CI | GitHub Actions |
 | Tooling | npm workspaces, tsx |
  
 ---
@@ -122,7 +128,7 @@ If the available information is otherwise insufficient, the engine returns Canno
  
 ## Data & Provenance
  
-Measurements are stored in centimetres. Total garment length is recorded per product; inseam, waist and rise are recorded per size.
+Measurements are stored in centimetres. Total garment length is recorded per product; inseam, waist and rise are recorded per size. Rise values are currently unavailable in the dataset.
  
 | Table | Purpose |
 |---|---|
@@ -147,11 +153,13 @@ TALL-FIT/
 ├── backend/
 │   ├── src/
 │   │   ├── app.ts
+│   │   ├── app.test.ts   # API tests
 │   │   ├── index.ts
-│   │   ├── lib/           # Database connection
-│   │   └── routes/        # API routes
-│   └── sql/               # schema.sql, seed.sql
-├── packages/fit-engine/   # Comparison logic and types
+│   │   ├── lib/          # Database connection
+│   │   └── routes/       # API routes
+│   └── sql/              # schema.sql, seed.sql
+├── packages/fit-engine/   # Comparison logic, types and tests
+├── .github/workflows/     # GitHub Actions CI workflow
 ├── package.json
 └── README.md
 ```
@@ -169,7 +177,7 @@ Node.js, npm, MySQL Server and Git.
 ```bash
 git clone https://github.com/jyothi-mandava22/tall-fit.git
 cd tall-fit
-npm install
+npm ci
 ```
  
 Create a MySQL database and set the connection environment variables read by `backend/src/lib/db.ts`. Then run:
@@ -219,15 +227,48 @@ The response contains the product, its measurements, the verdict with per-dimens
  
 ---
  
-## Testing
+## Testing & CI
+ 
+### Run Locally
  
 ```bash
-npm run test:engine   # 35 fit engine tests
+npm test
 npm run typecheck
 npm run build
 ```
  
-> Engine unit tests do not verify the frontend, backend and database end to end.
+### Test Coverage
+ 
+| Suite | Current Tests |
+|---|---:|
+| Fit Engine | 36 |
+| Backend API | 3 |
+| Frontend | No test files yet |
+| Total implemented tests | 39 |
+ 
+Backend API tests cover:
+ 
+- Health endpoint response
+- Unknown route handling
+- Invalid fit comparison request validation
+ 
+### Continuous Integration
+ 
+GitHub Actions workflow: `.github/workflows/ci.yml`
+ 
+The workflow runs on pushes and pull requests to `master` and performs:
+ 
+1. Checkout repository
+2. Setup Node.js 22
+3. Install dependencies with `npm ci`
+4. Build the fit engine package
+5. Run all implemented tests
+6. Typecheck the project
+7. Generate the frontend production build
+ 
+CI has been verified successfully on GitHub.
+ 
+> The current tests cover the fit engine and selected backend API behavior. They do not verify the full frontend-to-backend-to-database flow end to end. The frontend test suite currently contains no tests.
  
 ---
  
@@ -236,16 +277,19 @@ npm run build
 ### Current Limitations
  
 - The dataset is small and covers one brand.
-- Waist and rise data are missing, so entering either gives Cannot Assess unless another dimension already fails.
+- Rise data is unavailable, so rise-based comparisons cannot currently be assessed.
 - Fabric stretch, body shape and wearing preference are not modelled.
+- Frontend automated tests are not yet implemented.
 - End-to-end testing with a live database is not established.
+- CI validates tests, types and build; continuous deployment (CD) is not configured.
  
 ### Future Work
  
 - Add more brands and verified waist and rise measurements.
 - Add filtering, sorting and product comparison views.
-- Add integration tests.
+- Add frontend and integration tests.
 - Add saved measurement profiles.
+- Configure automated deployment after selecting a production hosting and database environment.
  
 ---
  
@@ -253,8 +297,9 @@ npm run build
  
 **Mandava Jyothi Krishna**<br>
 B.E., Computer Engineering — Stanley College of Engineering & Technology for Women, Hyderabad
-
+ 
 [![Gmail](https://img.shields.io/badge/Gmail-mandavajyothikrishna%40gmail.com-D14836?logo=gmail&logoColor=white)](mailto:mandavajyothikrishna@gmail.com)
+ 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Jyothi%20Krishna%20Mandava-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jyothi-krishna-mandava-216980291/)
  
 ---
