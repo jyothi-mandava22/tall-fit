@@ -13,7 +13,7 @@
     "dev:frontend": "npm --workspace=frontend run dev",
     "build:engine": "npm --workspace=packages/fit-engine run build",
     "build:frontend": "npm --workspace=frontend run build",
-    "build": "npm run build:engine && npm --workspace=backend run db:generate && npm run build:frontend",
+    "build": "npm run build:engine && npm run build:frontend",
     "typecheck:engine": "npm --workspace=packages/fit-engine run typecheck",
     "typecheck:backend": "npm run build:engine && npm --workspace=backend run typecheck",
     "typecheck:frontend": "npm --workspace=frontend run typecheck",
@@ -26,5 +26,9 @@
     "db:migrate:deploy": "npm --workspace=backend run db:migrate:deploy",
     "db:seed": "npm --workspace=backend run db:seed",
     "db:studio": "npm --workspace=backend run db:studio"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.27.0"
   }
 }

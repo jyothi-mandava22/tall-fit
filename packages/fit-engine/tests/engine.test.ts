@@ -5,6 +5,7 @@ import type { FitPreferences, ProductMeasurements } from '../src/types.js'
 function inseamOnly(min: number, max: number, defaultApplied = false): FitPreferences {
   return {
     inseam: { min_cm: min, max_cm: max, default_applied: defaultApplied },
+    totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     waist: null,
     rise: null,
   }
@@ -13,12 +14,25 @@ function inseamOnly(min: number, max: number, defaultApplied = false): FitPrefer
 function measurements(
   inseam: number | null,
   waist: number | null = null,
-  rise: number | null = null
+  rise: number | null = null,
+  totalLength: number | null = 105
 ): ProductMeasurements {
   return {
-    inseam: inseam !== null ? { value_cm: inseam, original_label: 'Inseam', source_type: 'synthetic' } : null,
-    waist: waist !== null ? { value_cm: waist, original_label: 'Waist', source_type: 'synthetic' } : null,
-    rise: rise !== null ? { value_cm: rise, original_label: 'Rise', source_type: 'synthetic' } : null,
+    inseam: inseam !== null
+      ? { value_cm: inseam, original_label: 'Inseam', source_type: 'synthetic' }
+      : null,
+
+    totalLength: totalLength !== null
+      ? { value_cm: totalLength, original_label: 'Total length', source_type: 'synthetic' }
+      : null,
+
+    waist: waist !== null
+      ? { value_cm: waist, original_label: 'Waist', source_type: 'synthetic' }
+      : null,
+
+    rise: rise !== null
+      ? { value_cm: rise, original_label: 'Rise', source_type: 'synthetic' }
+      : null,
   }
 }
 
@@ -83,6 +97,7 @@ describe('Group B — Inseam + waist', () => {
       inseam: { min_cm: inseamMin, max_cm: inseamMax, default_applied: false },
       waist: { min_cm: waistMin, max_cm: waistMax, default_applied: false },
       rise: null,
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
   }
 
@@ -100,7 +115,7 @@ describe('Group B — Inseam + waist', () => {
   it('B3: inseam too_long, waist missing → Cannot Assess', () => {
     const result = runFitComparison(inseamAndWaist(80, 84, 76, 78), measurements(86, null))
     expect(result.verdict).toBe('Cannot Assess')
-    expect(result.dimensions[1].status).toBe('missing')
+    expect(result.dimensions[2].status).toBe('missing')
   })
 
   it('B4: inseam too_long, waist passes → Likely Long', () => {
@@ -116,7 +131,7 @@ describe('Group B — Inseam + waist', () => {
   it('B6: inseam too_long, waist fails → Not Fit', () => {
     const result = runFitComparison(inseamAndWaist(80, 84, 76, 78), measurements(86, 80))
     expect(result.verdict).toBe('Not Fit')
-    expect(result.dimensions[1].status).toBe('failed')
+    expect(result.dimensions[2].status).toBe('failed')
   })
 
   it('B7: both missing → Cannot Assess', () => {
@@ -134,6 +149,7 @@ describe('Group C — Inseam + rise', () => {
       inseam: { min_cm: inseamMin, max_cm: inseamMax, default_applied: false },
       waist: null,
       rise: { min_cm: riseMin, max_cm: riseMax, default_applied: false },
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
   }
 
@@ -155,7 +171,7 @@ describe('Group C — Inseam + rise', () => {
   it('C4: inseam passes, rise fails → Not Fit', () => {
     const result = runFitComparison(inseamAndRise(80, 84, 27, 30), measurements(82, null, 26))
     expect(result.verdict).toBe('Not Fit')
-    expect(result.dimensions[2].status).toBe('failed')
+    expect(result.dimensions[3].status).toBe('failed')
   })
 })
 
@@ -164,6 +180,7 @@ describe('Group D — All three entered', () => {
     inseam: { min_cm: 80, max_cm: 84, default_applied: false },
     waist: { min_cm: 76, max_cm: 78, default_applied: false },
     rise: { min_cm: 27, max_cm: 30, default_applied: false },
+    totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
   }
 
   it('D1: all pass → Likely Fit', () => {
@@ -198,6 +215,7 @@ describe('Group E — Unit conversion', () => {
       inseam: { min_cm: 79.28, max_cm: 83.28, default_applied: true },
       waist: null,
       rise: null,
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
     const result = runFitComparison(prefs, measurements(82))
     expect(result.verdict).toBe('Likely Fit')
@@ -208,6 +226,7 @@ describe('Group E — Unit conversion', () => {
       inseam: { min_cm: 79.28, max_cm: 83.28, default_applied: true },
       waist: null,
       rise: null,
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
     const result = runFitComparison(prefs, measurements(79))
     expect(result.verdict).toBe('Not Fit')
@@ -220,11 +239,13 @@ describe('Group F — Default tolerance flag', () => {
       inseam: { min_cm: 80, max_cm: 84, default_applied: true },
       waist: null,
       rise: null,
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
     const withoutDefault: FitPreferences = {
       inseam: { min_cm: 80, max_cm: 84, default_applied: false },
       waist: null,
       rise: null,
+      totalLength: { min_cm: 100, max_cm: 110, default_applied: false },
     }
     const r1 = runFitComparison(withDefault, measurements(82))
     const r2 = runFitComparison(withoutDefault, measurements(82))
@@ -234,19 +255,73 @@ describe('Group F — Default tolerance flag', () => {
   })
 })
 
-describe('FitResult always contains three DimensionResults', () => {
-  it('inseam only: waist and rise are not_entered', () => {
+
+describe('FitResult always contains four DimensionResults', () => {
+  it('inseam only: total length is assessed; waist and rise are not entered', () => {
     const result = runFitComparison(inseamOnly(80, 84), measurements(82))
-    expect(result.dimensions).toHaveLength(3)
-    expect(result.dimensions[1].status).toBe('not_entered')
+
+    expect(result.dimensions).toHaveLength(4)
+    expect(result.dimensions[1].status).toBe('within_range')
     expect(result.dimensions[2].status).toBe('not_entered')
+    expect(result.dimensions[3].status).toBe('not_entered')
   })
 
   it('not_entered dimensions have null preference and difference values', () => {
     const result = runFitComparison(inseamOnly(80, 84), measurements(82))
-    const waist = result.dimensions[1]
+    const waist = result.dimensions[2]
+
     expect(waist.user_min_cm).toBeNull()
     expect(waist.user_max_cm).toBeNull()
     expect(waist.difference_cm).toBeNull()
+  })
+})
+
+describe('Group G — Required total garment length', () => {
+  const preferences: FitPreferences = {
+    inseam: { min_cm: 80, max_cm: 84, default_applied: false },
+    totalLength: { min_cm: 110, max_cm: 115, default_applied: false },
+    waist: null,
+    rise: null,
+  }
+
+  it('G1: total length within range → Likely Fit', () => {
+    const result = runFitComparison(preferences, measurements(82, null, null, 112))
+
+    expect(result.verdict).toBe('Likely Fit')
+    expect(result.dimensions[1].status).toBe('within_range')
+  })
+
+  it('G2: total length below minimum → Not Fit', () => {
+    const result = runFitComparison(preferences, measurements(82, null, null, 109))
+
+    expect(result.verdict).toBe('Not Fit')
+    expect(result.dimensions[1].status).toBe('too_short')
+  })
+
+  it('G3: total length above maximum → Likely Long', () => {
+    const result = runFitComparison(preferences, measurements(82, null, null, 116))
+
+    expect(result.verdict).toBe('Likely Long')
+    expect(result.dimensions[1].status).toBe('too_long')
+  })
+
+  it('G4: total length missing → Cannot Assess', () => {
+    const result = runFitComparison(preferences, measurements(82, null, null, null))
+
+    expect(result.verdict).toBe('Cannot Assess')
+    expect(result.dimensions[1].status).toBe('missing')
+  })
+
+  it('G5: total length too long but inseam too short → Not Fit', () => {
+    const result = runFitComparison(preferences, measurements(79, null, null, 116))
+
+    expect(result.verdict).toBe('Not Fit')
+  })
+
+  it('G6: total length preference is always assessed', () => {
+    const result = runFitComparison(preferences, measurements(82, null, null, 112))
+
+    expect(result.dimensions[1].name).toBe('Total garment length')
+    expect(result.dimensions[1].status).not.toBe('not_entered')
   })
 })

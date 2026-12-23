@@ -28,3 +28,14 @@ frontend/dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local archives and database backups
+*.zip
+*.dump
+*.sql.gz
+
+# Local data exports
+*.xlsx
+
+# Local project notes
+project-structure.txt

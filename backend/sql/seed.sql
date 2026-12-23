@@ -1,0 +1,109 @@
+USE tall_fit;
+
+START TRANSACTION;
+
+INSERT INTO brands (id, name, slug, website_url)
+VALUES (
+    '10000000-0000-0000-0000-000000000001',
+    'Deniverse',
+    'deniverse',
+    'https://deniverse.co'
+);
+
+INSERT INTO products (
+    id, brand_id, name, style, product_url,
+    length_label, total_length_cm,
+    total_length_original_label, is_active
+)
+VALUES
+('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Sapphire Bootcut Tall Women Jeans','BOOTCUT','https://deniverse.co/products/sapphire-bootcut-tall-women-jeans','45 inch total length',114.30,'45 inches',TRUE),
+('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','Skyline Bootcut Tall Women Jeans','BOOTCUT','https://deniverse.co/products/skyline-bootcut-tall-women-jeans','45 inch total length',114.30,'45 inches',TRUE),
+('20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001','Glacier Ice Wide Leg Tall Women Jeans','WIDE_LEG','https://deniverse.co/products/glacier-ice-wide-leg-tall-women-jeans','43 inch total length',109.22,'43 inches',TRUE),
+('20000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000001','Indigo Wide Leg Tall Women Jeans','WIDE_LEG','https://deniverse.co/products/indigo-wide-leg-tall-women-jeans','43 inch total length',109.22,'43 inches',TRUE),
+('20000000-0000-0000-0000-000000000005','10000000-0000-0000-0000-000000000001','DUSTLINE TALL CARGO','CARGO','https://deniverse.co/products/dustline-tall-cargo','45 inch total length',114.30,'45 inches',TRUE),
+('20000000-0000-0000-0000-000000000006','10000000-0000-0000-0000-000000000001','BLUEFORM TALL CARGO','CARGO','https://deniverse.co/products/blueform-tall-cargo','45 inch total length',114.30,'45 inches',TRUE);
+
+INSERT INTO product_sizes (id, product_id, size_label)
+VALUES
+('30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','28'),
+('30000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','30'),
+('30000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000001','32'),
+('30000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000001','34'),
+('30000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000001','36'),
+('30000000-0000-0000-0000-000000000006','20000000-0000-0000-0000-000000000001','38'),
+
+('30000000-0000-0000-0000-000000000007','20000000-0000-0000-0000-000000000002','28'),
+('30000000-0000-0000-0000-000000000008','20000000-0000-0000-0000-000000000002','30'),
+('30000000-0000-0000-0000-000000000009','20000000-0000-0000-0000-000000000002','32'),
+('30000000-0000-0000-0000-000000000010','20000000-0000-0000-0000-000000000002','34'),
+('30000000-0000-0000-0000-000000000011','20000000-0000-0000-0000-000000000002','36'),
+('30000000-0000-0000-0000-000000000012','20000000-0000-0000-0000-000000000002','38'),
+
+('30000000-0000-0000-0000-000000000013','20000000-0000-0000-0000-000000000003','26'),
+('30000000-0000-0000-0000-000000000014','20000000-0000-0000-0000-000000000003','28'),
+('30000000-0000-0000-0000-000000000015','20000000-0000-0000-0000-000000000003','30'),
+('30000000-0000-0000-0000-000000000016','20000000-0000-0000-0000-000000000003','32'),
+
+('30000000-0000-0000-0000-000000000017','20000000-0000-0000-0000-000000000004','26'),
+('30000000-0000-0000-0000-000000000018','20000000-0000-0000-0000-000000000004','28'),
+('30000000-0000-0000-0000-000000000019','20000000-0000-0000-0000-000000000004','30'),
+('30000000-0000-0000-0000-000000000020','20000000-0000-0000-0000-000000000004','32'),
+
+('30000000-0000-0000-0000-000000000021','20000000-0000-0000-0000-000000000005','30'),
+('30000000-0000-0000-0000-000000000022','20000000-0000-0000-0000-000000000005','32'),
+('30000000-0000-0000-0000-000000000023','20000000-0000-0000-0000-000000000005','34'),
+('30000000-0000-0000-0000-000000000024','20000000-0000-0000-0000-000000000005','36'),
+
+('30000000-0000-0000-0000-000000000025','20000000-0000-0000-0000-000000000006','30'),
+('30000000-0000-0000-0000-000000000026','20000000-0000-0000-0000-000000000006','32'),
+('30000000-0000-0000-0000-000000000027','20000000-0000-0000-0000-000000000006','34'),
+('30000000-0000-0000-0000-000000000028','20000000-0000-0000-0000-000000000006','36');
+
+INSERT INTO measurement_sets (
+    id, product_size_id,
+    inseam_cm, waist_cm, rise_cm,
+    inseam_original_label, waist_original_label, rise_original_label
+)
+SELECT
+    CONCAT('40000000-0000-0000-0000-', LPAD(ps.id, 12, '0')),
+    ps.id,
+    86.36,
+    NULL,
+    NULL,
+    '34 inches',
+    'Garment waist measurement unavailable',
+    'Rise unpublished'
+FROM product_sizes ps;
+
+INSERT INTO product_measurement_provenance (
+    id, product_id, source_type, source_name,
+    source_url, collected_at, notes
+)
+SELECT
+    UUID(),
+    p.id,
+    'SOURCE_LINKED',
+    'Deniverse Official Product Page',
+    p.product_url,
+    '2026-12-02',
+    'Advertised total length. Not inseam.'
+FROM products p;
+
+INSERT INTO measurement_provenance (
+    id, measurement_set_id, dimension,
+    source_type, source_name, source_url, collected_at, notes
+)
+SELECT
+    UUID(),
+    ms.id,
+    'INSEAM',
+    'SOURCE_LINKED',
+    'Deniverse Official Product Page',
+    p.product_url,
+    '2026-12-02',
+    '34-inch inseam from supplied dataset.'
+FROM measurement_sets ms
+JOIN product_sizes ps ON ps.id = ms.product_size_id
+JOIN products p ON p.id = ps.product_id;
+
+COMMIT;
